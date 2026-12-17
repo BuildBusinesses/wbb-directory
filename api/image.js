@@ -5,7 +5,10 @@
 const JOTFORM_UPLOADS_PREFIX = 'https://www.jotform.com/uploads/';
 
 export default async function handler(req, res) {
-  const { url } = req.query;
+  // Read the query string with the WHATWG URL API instead of req.query.
+  // Vercel's req.query helper parses the request with the legacy url.parse(),
+  // which logs a DEP0169 DeprecationWarning (as an Error) on every request.
+  const url = new URL(req.url, 'http://localhost').searchParams.get('url');
 
   if (typeof url !== 'string' || !url.startsWith(JOTFORM_UPLOADS_PREFIX)) {
     res.status(400).json({ error: 'Invalid url' });
